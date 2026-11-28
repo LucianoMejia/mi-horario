@@ -585,8 +585,30 @@ function addRow(){
 /* ---------- Schedule generation ---------- */
 function toMin(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
 function overlaps(a,b){ return a.day===b.day && toMin(a.start)<toMin(b.end) && toMin(b.start)<toMin(a.end); }
-function cartesian(arr){
-  return arr.reduce((acc,cur)=>{ const res=[]; acc.forEach(a=>cur.forEach(c=>res.push([...a,c]))); return res; },[[]]);
+/* Combinaciones sin cruces: un grupo por materia. Una materia solo queda por fuera
+   si ninguno de sus grupos cabe (así no aparecen opciones repetidas con una materia
+   de menos). Se recorre con poda, para que muchas materias no congelen la página. */
+const MAX_COMBOS = 3000, MAX_STEPS = 400000;
+function buildCombos(groupsPerCourse){
+  const n = groupsPerCourse.length, out = [];
+  const fits = (rows, flat)=> rows.every(a => flat.every(b => a.course === b.course || !overlaps(a, b)));
+  // free[k][g]: el grupo g de la materia k no choca con ningún grupo de las materias siguientes.
+  const free = groupsPerCourse.map((groups, k)=> groups.map(g => groupsPerCourse.slice(k + 1).every(other => other.every(og => fits(g, og)))));
+  let steps = 0;
+  (function dfs(k, flat, skipped){
+    if(out.length >= MAX_COMBOS || ++steps > MAX_STEPS) return;
+    if(k === n){
+      if(!flat.length) return;
+      if(skipped.some(ci => groupsPerCourse[ci].some(g => fits(g, flat)))) return; // cabía: no es opción real
+      out.push({ rows: flat, includedCourses: n - skipped.length });
+      return;
+    }
+    const groups = groupsPerCourse[k];
+    groups.forEach(g => { if(fits(g, flat)) dfs(k + 1, flat.concat(g), skipped); });
+    // Dejarla por fuera solo tiene sentido si alguno de sus grupos podría chocar más adelante.
+    if(!groups.some((g, gi) => free[k][gi] && fits(g, flat))) dfs(k + 1, flat, skipped.concat(k));
+  })(0, [], []);
+  return out;
 }
 function getActiveDays(){ return getProjSettings().includeWeekend ? DAYS : DAYS.slice(0,5); }
 function hexToRgb(hex){
@@ -665,30 +687,7 @@ function generate(){
     byCourse[r.course][r.group].push(r);
   });
   const courseNames = Object.keys(byCourse);
-  const optionsPerCourse = courseNames.map(name=>{
-    const bundles = Object.values(byCourse[name]).map(groupRows=>groupRows.slice());
-    return [
-      { skipped:true, course:name, rows:[] },
-      ...bundles.map(rows=>({ course:name, rows }))
-    ];
-  });
-  const combos = cartesian(optionsPerCourse);
-
-  const valid = [];
-  combos.forEach(combo=>{
-    const selected = combo.filter(choice => !choice.skipped);
-    const flat = selected.flatMap(choice => choice.rows);
-    if(selected.length===0) return;
-
-    let ok = true;
-    for(let i=0;i<flat.length && ok;i++){
-      for(let j=i+1;j<flat.length;j++){
-        if(flat[i].course !== flat[j].course && overlaps(flat[i], flat[j])){ ok=false; break; }
-      }
-    }
-    if(ok) valid.push({ rows: flat, includedCourses: selected.length });
-  });
-
+  const valid = buildCombos(courseNames.map(name => Object.values(byCourse[name])));
   valid.sort((a,b)=> b.includedCourses - a.includedCourses || b.rows.length - a.rows.length);
   schedules = valid;
   if(currentIdx >= schedules.length){
@@ -1730,7 +1729,6 @@ function initMenu(){
   const act = (id, fn)=> document.getElementById(id).addEventListener('click', ()=>{ closeMenu(); fn(); });
   act('mHelp', ()=> openSheet('helpDrawer', 'helpOverlay'));
   act('mNews', openHistory);
-  act('mShare', shareApp);
   act('mInstall', installApp);
   document.getElementById('shareBtn').addEventListener('click', shareApp);
 }
@@ -1772,7 +1770,7 @@ const CHANGELOGS = [
     ['✍️', 'Funciona con mouse, dedo y lápiz digital. Con el dedo, mantén presionada la clase un instante para levantarla.'],
     ['🧭', 'Barra y menú nuevos, como en Mi Pizarra: modo oscuro, contraste, tamaño de letra y ayuda en un solo lugar.'],
     ['📲', 'Instala Mi Horario como app en tu computador o celular, y úsala aunque no tengas internet.'],
-    ['📤', 'Compartir Mi Horario abre el menú de compartir de tu dispositivo (o copia el enlace).'],
+    ['📤', 'Botón Compartir a la vista en la barra de arriba: abre el menú de compartir de tu dispositivo (o copia el enlace).'],
     ['🔵', 'Un solo color de acento, el mismo azul de Mi Pizarra y Mi QR, e ícono nuevo.']
   ] },
   { v: '1.1.0', items: [
