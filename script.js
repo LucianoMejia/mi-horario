@@ -1764,6 +1764,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
    Para publicar una versión nueva, agrega un bloque ARRIBA de la lista (no borres los anteriores).
    Quien se haya saltado versiones verá todas las novedades que se perdió. */
 const CHANGELOGS = [
+  { v: '1.2.1', items: [
+    ['🖼️', 'Al compartir el enlace de Mi Horario por WhatsApp, redes o correo ahora aparece una imagen de vista previa con el ícono y el nombre.']
+  ] },
   { v: '1.2.0', items: [
     ['🖐️', 'Lienzo: arrastra una clase para cambiarla de día u hora, o su borde de arriba o de abajo para cambiar la duración. Se ajusta a cuartos de hora y se guarda solo.'],
     ['🔍', 'Zoom y desplazamiento en el horario: botones − y +, Ctrl + rueda del mouse o pellizco con dos dedos.'],
