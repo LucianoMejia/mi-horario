@@ -4,40 +4,53 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mi Horario</title>
-<meta name="description" content="Arma tu horario ideal antes de matricularte: carga tus materias, compara secciones que se cruzan y descarga tantas versiones como necesites.">
+<meta name="description" content="Arma tu horario ideal antes de matricularte: carga tus materias, compara secciones que se cruzan, ajusta tus clases en el lienzo y descarga tantas versiones como necesites. Se puede instalar como app.">
 <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi Horario">
-<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg?v=1.2.0" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico?v=1.2.0">
+<link rel="apple-touch-icon" href="icon-180.png?v=1.2.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Inter es el respaldo de SF Pro fuera de Apple. Fraunces e IBM Plex Mono solo se usan si eliges esas tipografías para el horario. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=1.2.0">
 </head>
 <body>
 <div id="errBanner" role="alert"></div>
 
 <nav class="topbar">
   <div class="topbar-inner">
-    <span class="topbar-title">Mi Horario</span>
-    <div class="header-actions">
-      <button class="customize-btn" id="openWebShare" type="button" aria-label="Compartir la web">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>
-        <span class="btn-label">Compartir</span>
-      </button>
-      <button class="customize-btn" id="openCustomize" type="button" aria-label="Accesibilidad">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-        <span class="btn-label">Accesibilidad</span>
-      </button>
-      <button class="customize-btn" id="openHelp" type="button" aria-label="Ayuda">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.9v.1"/></svg>
-        <span class="btn-label">Ayuda</span>
-      </button>
+    <span class="topbar-title"><img src="logo.svg?v=1.2.0" alt="" class="topbar-logo">Mi Horario</span>
+    <div class="bar-actions" role="toolbar" aria-label="Opciones">
+      <button class="ib" id="newsBtn" type="button" aria-label="Novedades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg><span class="ib-label">Novedades</span></button>
+      <button class="ib" id="shareBtn" type="button" aria-label="Compartir Mi Horario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1"/></svg><span class="ib-label">Compartir</span></button>
+      <button class="ib" id="installBtn" type="button" aria-label="Instalar como app" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="ib-label">Instalar</span></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="ib" id="menuBtn" type="button" aria-label="Menú" aria-haspopup="true" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
 </nav>
+
+<div class="pop" id="menuPop" aria-label="Menú">
+  <h4>Mi Horario</h4>
+  <button class="item" id="mHelp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.9v.1"/></svg><span>Cómo usar Mi Horario</span></button>
+  <button class="item" id="mNews" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z"/></svg><span>Novedades</span></button>
+  <button class="item" id="mShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1"/></svg><span>Compartir Mi Horario</span></button>
+  <button class="item" id="mInstall" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span>Instalar como app<small>Funciona sin internet</small></span></button>
+  <hr>
+  <h4>Apariencia</h4>
+  <div class="item toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><label for="darkToggle">Modo oscuro</label><label class="switch"><input type="checkbox" id="darkToggle"><span class="slider"></span></label></div>
+  <div class="item toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><label for="contrastToggle">Alto contraste</label><label class="switch"><input type="checkbox" id="contrastToggle"><span class="slider"></span></label></div>
+  <div class="item toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l2-5 4 10 2-5h5"/></svg><label for="motionToggle">Reducir movimiento</label><label class="switch"><input type="checkbox" id="motionToggle"><span class="slider"></span></label></div>
+  <div class="item static"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 6l5 12M5.8 14h6.4M15 18l3-7 3 7M15.9 16h4.2"/></svg><span id="lblFont">Tamaño de letra</span></div>
+  <div class="seg menu-seg" id="fontSeg" role="radiogroup" aria-labelledby="lblFont">
+    <button type="button" role="radio" data-value="0.9" aria-label="Pequeña"><span class="aa" style="font-size:12px">A</span></button><button type="button" role="radio" data-value="1" aria-label="Normal"><span class="aa" style="font-size:14px">A</span></button><button type="button" role="radio" data-value="1.12" aria-label="Grande"><span class="aa" style="font-size:16.5px">A</span></button><button type="button" role="radio" data-value="1.25" aria-label="Muy grande"><span class="aa" style="font-size:19px">A</span></button>
+  </div>
+</div>
 
 <div class="wrap">
   <div id="storageNotice" role="status">Este navegador no permite guardar automáticamente (modo privado, archivo abierto localmente u otra restricción). El planificador funciona igual, pero tus horarios se perderán al recargar la página.</div>
@@ -256,10 +269,16 @@
     <div id="exportCapture">
       <h2 id="exportTitle" class="export-title"></h2>
       <div id="legend"></div>
-      <div class="grid-wrap">
+      <div class="grid-wrap" id="canvasView" aria-label="Lienzo del horario: arrastra una clase para moverla o sus bordes para cambiar la duración">
         <div id="scheduleView" class="grid-inner"></div>
+        <div class="bar canvas-bar" id="canvasBar" role="toolbar" aria-label="Zoom del lienzo">
+          <button class="ib" id="zOut" type="button" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+          <button class="ib zoom-label" id="zLabel" type="button" aria-label="Ajustar al espacio">100&nbsp;%</button>
+          <button class="ib" id="zIn" type="button" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+        </div>
       </div>
     </div>
+      <p class="hint canvas-hint" id="canvasHint">Arrastra una clase para cambiarla de día u hora, o sus bordes para cambiar la duración. Se ajusta a cuartos de hora y se guarda solo.</p>
 
     <div class="actions results-actions">
       <button class="ghost" id="openShareSchedule" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Compartir horario</button>
@@ -267,25 +286,8 @@
     </div>
   </div>
 
-  <section class="panel feedback-panel" aria-label="Feedback y contacto">
-    <div class="panel-head">
-      <h2>Sugerencias y reportes</h2>
-    </div>
-    <div class="feedback-grid">
-
-      <article class="feedback-card">
-        <h3>Sugerencias y reportes</h3>
-        <p>¿Tienes una idea, una mejora o encontraste un error? Envíanos un mensaje rápido y lo revisamos.</p>
-        <div class="actions" style="margin-top:12px; margin-bottom:0;">
-          <a class="ghost feedback-link" href="mailto:jomejiaar@unal.edu.co?subject=Sugerencia%20Mi%20Horario&body=Hola%20José,%0A%0AQuería%20compartirte%20una%20sugerencia%20sobre%20Mi%20Horario:%0A" target="_blank" rel="noopener">Enviar sugerencia</a>
-          <a class="ghost feedback-link" href="mailto:jomejiaar@unal.edu.co?subject=Bug%20Mi%20Horario&body=Hola%20José,%0A%0AEncontré%20este%20problema%20en%20Mi%20Horario:%0A" target="_blank" rel="noopener">Reportar un error</a>
-        </div>
-      </article>
-    </div>
-  </section>
-
   <footer class="site-footer">
-    <span class="credit">Hecho por <strong>José Luciano Mejía Arias</strong> · v1.1.0</span>
+    <span class="credit">Hecho por <strong>José Luciano Mejía Arias</strong> · v1.2.0</span>
     <div class="socials">
       <a href="https://instagram.com/lucianomejia17" target="_blank" rel="noopener">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
@@ -303,58 +305,6 @@
   </footer>
 </div>
 
-<div class="overlay" id="overlay"></div>
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
-  <div class="drawer-grabber" aria-hidden="true"></div>
-  <div class="drawer-head">
-    <h3 id="drawerTitle">Accesibilidad</h3>
-    <button class="drawer-close" id="closeDrawer" type="button" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
-  </div>
-  <p class="hint">Se aplican a toda la página y se guardan automáticamente.</p>
-
-  <p class="group-title">Apariencia</p>
-  <div class="group">
-    <div class="group-row stack">
-      <span class="row-label">Color de acento</span>
-      <div class="swatches" id="swatches"></div>
-    </div>
-    <div class="group-row">
-      <span class="row-label">Modo oscuro</span>
-      <label class="switch">
-        <input type="checkbox" id="darkToggle" aria-label="Modo oscuro">
-        <span class="slider"></span>
-      </label>
-    </div>
-  </div>
-
-  <p class="group-title">Lectura y comodidad</p>
-  <div class="group">
-    <div class="group-row">
-      <span class="row-label">Tamaño de letra</span>
-      <select id="fontScaleSelect" class="compact" aria-label="Tamaño de letra">
-        <option value="0.9">Pequeña</option>
-        <option value="1">Normal</option>
-        <option value="1.12">Grande</option>
-        <option value="1.25">Muy grande</option>
-      </select>
-    </div>
-    <div class="group-row">
-      <span class="row-label">Alto contraste</span>
-      <label class="switch">
-        <input type="checkbox" id="contrastToggle" aria-label="Alto contraste">
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="group-row">
-      <span class="row-label">Reducir movimiento</span>
-      <label class="switch">
-        <input type="checkbox" id="motionToggle" aria-label="Reducir movimiento">
-        <span class="slider"></span>
-      </label>
-    </div>
-  </div>
-</div>
-
 <div class="overlay" id="helpOverlay"></div>
 <div class="drawer" id="helpDrawer" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
   <div class="drawer-grabber" aria-hidden="true"></div>
@@ -367,7 +317,8 @@
   <ol class="steps">
     <li><h4 class="help-section-title">Agrega tus materias</h4><p class="help-text">Completa el nombre, grupo, día y horario de cada clase. Si una materia tiene varios grupos o se reúne otros días, agrega más filas con el mismo nombre de materia y grupo.</p></li>
     <li><h4 class="help-section-title">Elige tu combinación</h4><p class="help-text">El planificador arma todas las combinaciones posibles sin cruces de horario. Usa las flechas o el selector para revisar cada opción.</p></li>
-    <li><h4 class="help-section-title">Personaliza a tu gusto</h4><p class="help-text">En «Estilo del horario» ajusta horas, formato, fines de semana, fondo y colores. En «Accesibilidad» cambia el tema, el tamaño de letra y más.</p></li>
+    <li><h4 class="help-section-title">Ajusta en el lienzo</h4><p class="help-text">Arrastra una clase para cambiarla de día u hora, o su borde de arriba o de abajo para cambiar la duración. Funciona con mouse, dedo o lápiz y se guarda solo.</p></li>
+    <li><h4 class="help-section-title">Personaliza a tu gusto</h4><p class="help-text">En «Estilo del horario» ajusta horas, formato, fines de semana, fondo y colores. En el menú (☰) cambia el modo oscuro, el contraste y el tamaño de letra.</p></li>
     <li><h4 class="help-section-title">Comparte o descarga</h4><p class="help-text">Comparte tu horario por enlace o descárgalo como imagen. Usa varias pestañas para probar distintas versiones del semestre.</p></li>
   </ol>
 
@@ -383,6 +334,20 @@
   <div class="group text">
     <h4 class="help-section-title">Interruptor de materia</h4>
     <p class="help-text">El interruptor a la izquierda de cada fila oculta temporalmente esa materia para ver cómo queda el horario sin ella, sin borrarla.</p>
+  </div>
+
+  <p class="group-title">Lienzo</p>
+  <div class="group text">
+    <h4 class="help-section-title">Mover y cambiar la duración</h4>
+    <p class="help-text">Arrastra el centro de una clase para moverla a otro día u hora; arrastra su borde de arriba o de abajo para que empiece o termine en otro momento. Todo se ajusta a cuartos de hora y actualiza la fila de la materia. Si la clase quedaría encima de otra, vuelve a su lugar.</p>
+  </div>
+  <div class="group text">
+    <h4 class="help-section-title">Desplazar y hacer zoom</h4>
+    <p class="help-text">Arrastra un espacio vacío para desplazarte. Para el zoom usa los botones − y +, Ctrl + rueda del mouse o pellizca con dos dedos. Toca el porcentaje para ver el horario completo.</p>
+  </div>
+  <div class="group text">
+    <h4 class="help-section-title">Con el teclado</h4>
+    <p class="help-text">Con una clase seleccionada (Tab), las flechas ↑ ↓ la mueven 15 minutos y ← → la pasan de día. Con Mayús, ↑ ↓ cambian la hora de fin.</p>
   </div>
 
   <p class="group-title">Trucos y consejos</p>
@@ -412,7 +377,22 @@
   </div>
 </div>
 
+<div id="whatsNew" class="wn" hidden>
+  <div class="wn-head">
+    <button id="wnToggle" class="wn-toggle" type="button" aria-expanded="false">
+      <span class="wn-badge" aria-hidden="true">✨</span>
+      <span class="wn-title" id="wnTitle"></span>
+      <svg class="wn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button id="wnClose" class="wn-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="wn-body"><div class="wn-inner">
+    <p class="wn-sub" id="wnSub"></p>
+    <ul id="wnList"></ul>
+  </div></div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-<script src="script.js" defer></script>
+<script src="script.js?v=1.2.0" defer></script>
 </body>
 </html>

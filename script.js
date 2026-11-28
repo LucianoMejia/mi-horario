@@ -2,8 +2,9 @@ const DAYS = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 // Colores del sistema de Apple (Calendario/Recordatorios). El fondo, el texto y
 // las variantes oscuras se derivan del mismo tono con buildColorFromHex().
 const COLORS = ["#007AFF","#34C759","#FF9500","#FF2D55","#AF52DE","#30B0C7","#FF3B30","#5856D6","#A2845E"].map(h => buildColorFromHex(h));
-// Variantes accesibles de los colores del sistema (contraste suficiente con texto blanco).
-const ACCENTS = ["#0071E3","#248A3D","#5E5CE6","#C93400","#D30F45","#8944AB","#0071A4"];
+// Un solo acento en toda la app (Mi Group): el azul de Mi Pizarra y Mi QR.
+const ACCENT = "#0071E3";
+const APP_URL = "https://lucianomejia.github.io/mi-horario/";
 const STORAGE_KEY = "horario_planner_state_v1";
 
 function showFatalError(msg){
@@ -226,81 +227,23 @@ function copyTextToClipboard(text){
   return copied;
 }
 
-function showWebShareModal(){
-  const shareUrl = window.location.href.split('#')[0].split('?')[0];
-  const shareText = 'Mira Mi Horario, el planificador para armar tu horario ideal sin cruces.';
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  overlay.innerHTML = `
-    <div class="modal-box" style="max-width:460px;">
-      <h4>Compartir la web</h4>
-      <p>Comparte la página de Mi Horario para que otros la prueben y la descubran.</p>
-      <label style="display:block; font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:6px;">Enlace</label>
-      <textarea id="webShareLink" readonly style="width:100%; height:70px; font-family:var(--font-mono); font-size:11px; padding:8px; border:1px solid var(--rule); border-radius:8px; background:var(--paper); color:var(--ink); resize:vertical; margin-bottom:14px; box-sizing:border-box;">${escapeHtml(shareUrl)}</textarea>
-      <div class="modal-actions" style="justify-content:center; flex-wrap:wrap; gap:10px;">
-        <div class="share-social">
-          <button class="ghost" data-act="wa" title="WhatsApp" aria-label="Compartir por WhatsApp">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" style="display:block;"><path d="M12.04 2C6.59 2 2.16 6.43 2.16 11.88c0 2.1.56 4.12 1.6 5.87L2 22l4.43-1.16a9.86 9.86 0 0 0 5.6 1.6c5.45 0 9.88-4.43 9.88-9.88S17.49 2 12.04 2Zm0 17.89a8.03 8.03 0 0 1-4.08-1.12l-.29-.17-2.63.69.7-2.56-.19-.28A8.03 8.03 0 1 1 12.04 19.89Zm4.47-6.01c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.63-1.19-1.41-1.33-1.65-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.19-.46-.39-.4-.54-.41-.14-.01-.3-.01-.46-.01-.16 0-.42.06-.64.3-.22.24-.85.83-.85 2.02 0 1.19.87 2.35 1 2.51.13.16 1.72 2.63 4.17 3.68.58.25 1.04.4 1.4.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/></svg>
-          </button>
-          <button class="ghost" data-act="tg" title="Telegram" aria-label="Compartir por Telegram">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" style="display:block;"><path d="M9.78 14.56 9.42 19a.78.78 0 0 0 1.24.67l2.76-2.57 5.74 4.23a1.4 1.4 0 0 0 2.2-.98V4.47a1.4 1.4 0 0 0-2.2-.98L3.07 10.81a1.4 1.4 0 0 0 .16 2.52l6.55 1.23Zm.84-2.53 8.1-5.11-5.03 6.69-1.66-2.48a.58.58 0 0 0-.98-.14l-.43.44Z"/></svg>
-          </button>
-          <button class="ghost" data-act="fb" title="Facebook" aria-label="Compartir en Facebook">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" style="display:block;"><path d="M13.5 22v-8.5h2.85l.43-3.3H13.5V4.8c0-.95.27-1.6 1.64-1.6h1.75V.16C16.5.11 15.47 0 14.3 0c-2.53 0-4.26 1.54-4.26 4.38v2.45H7.2v3.3h2.84V22h3.46Z"/></svg>
-          </button>
-          <button class="ghost" data-act="x" title="Twitter (X)" aria-label="Compartir en Twitter (X)">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" style="display:block;"><path d="M18.9 2H22l-6.8 7.77L23.3 22h-5.95l-4.67-6.12L6.94 22H3.84l7.27-8.3L.7 2h6.1l4.2 5.56L18.9 2Zm-1.04 18h1.15L6.2 4H5.02l12.84 16Z"/></svg>
-          </button>
-          <button class="ghost" data-act="mail" title="Correo" aria-label="Compartir por correo">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" style="display:block;"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4.2-8 5.33L4 8.2V6.8l8 5.33 8-5.33v1.4Z"/></svg>
-          </button>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-          <button class="ghost" data-act="copy">Copiar</button>
-          <button class="ghost" data-act="close">Cerrar</button>
-        </div>
-      </div>
-    </div>`;
-  function close(){ dismissModal(overlay); }
-  presentModal(overlay, close);
-  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
-  overlay.querySelector('[data-act="close"]').addEventListener('click', close);
-  overlay.querySelector('[data-act="copy"]').addEventListener('click', ()=>{
-    const ta = overlay.querySelector('#webShareLink');
-    ta.focus(); ta.select();
-    const copied = copyTextToClipboard(shareUrl);
-    showToast(copied ? 'Enlace copiado.' : 'No se pudo copiar el enlace.');
-  });
-  overlay.querySelector('[data-act="wa"]').addEventListener('click', ()=>{
-    const url = `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
-  overlay.querySelector('[data-act="tg"]').addEventListener('click', ()=>{
-    const url = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
-  overlay.querySelector('[data-act="fb"]').addEventListener('click', ()=>{
-    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
-  overlay.querySelector('[data-act="x"]').addEventListener('click', ()=>{
-    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
-  overlay.querySelector('[data-act="mail"]').addEventListener('click', ()=>{
-    const url = `mailto:?subject=${encodeURIComponent('Mi Horario')}&body=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
+/* Compartir la página: menú nativo del sistema y, si no existe, copiar el enlace. */
+async function shareApp(){
+  const data = { title:'Mi Horario', text:'Arma tu horario ideal sin cruces y ajústalo arrastrando tus clases:', url:APP_URL };
+  if(navigator.share){
+    try{ await navigator.share(data); }
+    catch(e){ if(e && e.name !== 'AbortError') showToast('No se pudo compartir'); }
+    return;
+  }
+  try{ await navigator.clipboard.writeText(APP_URL); showToast('Enlace copiado'); }
+  catch(e){ showToast(copyTextToClipboard(APP_URL) ? 'Enlace copiado' : 'Comparte este enlace: ' + APP_URL.replace('https://', '')); }
 }
 
 function showShareModal(){
   const proj = getActiveProject();
   // Selección por curso: course -> group (o 'único') para preservar la opción elegida
-  const selectionMap = {};
-  if(Array.isArray(schedules) && schedules.length > 0){
-    const chosen = schedules[Math.max(0, Math.min(currentIdx, schedules.length - 1))].rows;
-    chosen.forEach(r => { selectionMap[r.course] = (r.group && r.group !== 'único') ? r.group : (r.group || 'único'); });
-  }
+  const selectionMap = (Array.isArray(schedules) && schedules.length > 0)
+    ? selectionOf(schedules[Math.max(0, Math.min(currentIdx, schedules.length - 1))].rows) : {};
   // Guardar la opción actual en el proyecto antes de compartir
   // No modificar la opción guardada del proyecto al compartir.
   // Enlaces compartidos siempre abrirán en la primera opción (o: 0).
@@ -335,6 +278,21 @@ function showShareModal(){
   });
 }
 
+// Qué grupo de cada materia tiene una combinación (para volver a encontrarla).
+function selectionOf(rows){
+  const sel = {};
+  (rows || []).forEach(r => { sel[r.course] = (r.group && r.group !== 'único') ? r.group : (r.group || 'único'); });
+  return sel;
+}
+function findScheduleIndex(sel){
+  for(let i=0;i<schedules.length;i++){
+    const sch = schedules[i].rows;
+    const ok = Object.keys(sel).every(course => sch.some(r => r.course === course && ((r.group && r.group !== 'único' ? r.group : (r.group||'único')) === sel[course])));
+    if(ok && new Set(sch.map(r => r.course)).size === Object.keys(sel).length) return i;
+  }
+  return -1;
+}
+
 function maybeImportSharedScheduleFromHash(){
   if(!window.location.hash.startsWith('#share=')) return;
   const payloadStr = window.location.hash.replace('#share=', '');
@@ -355,22 +313,12 @@ function maybeImportSharedScheduleFromHash(){
   proj.selectedOption = Math.max(0, Math.floor(optIndexInit));
   try{ saveState(); }catch(e){}
   renderTabs(); renderRows(); applySettings(); buildDrawerControls();
+  resetCanvasView();
   currentIdx = proj.selectedOption;
   generate();
   // Si hay un mapa de selección, intentar encontrar una combinación que lo cumpla y usarla
   if(parsed && parsed.selection && typeof parsed.selection === 'object'){
-    const sel = parsed.selection;
-    let found = -1;
-    for(let i=0;i<schedules.length;i++){
-      const sch = schedules[i].rows;
-      let ok = true;
-      for(const course in sel){
-        const choice = sel[course];
-        const match = sch.some(r => r.course === course && ((r.group && r.group !== 'único' ? r.group : (r.group||'único')) === choice));
-        if(!match){ ok = false; break; }
-      }
-      if(ok){ found = i; break; }
-    }
+    const found = findScheduleIndex(parsed.selection);
     if(found >= 0){ currentIdx = found; generate(); }
   }
   // Guardar la opción seleccionada en el proyecto importado
@@ -411,7 +359,7 @@ function defaultState(){
   return {
     projects: [{ id: "p"+Date.now(), name:"Horario 1", rows: [emptyRow(), emptyRow()], colorOverrides:{}, selectedOption: 0, settings: defaultProjSettings() }],
     activeId: null,
-    settings: { accent: ACCENTS[0], dark: !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches), materiasCollapsed:false, styleCollapsed:false, fontScale:1, highContrast:false, reduceMotion:false }
+    settings: { dark: !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches), materiasCollapsed:false, styleCollapsed:false, fontScale:1, highContrast:false, reduceMotion:false }
   };
 }
 function emptyRow(){ return { course:"", day:"Lun", start:"08:00", end:"10:00", room:"", group:"", professor:"", enabled:true }; }
@@ -503,6 +451,7 @@ function renderTabs(){
       state.activeId = p.id;
       // Restaurar la opción seleccionada de esta pestaña
       currentIdx = (typeof p.selectedOption === 'number') ? p.selectedOption : 0;
+      resetCanvasView();
       saveState();
       renderTabs();
       renderRows();
@@ -557,6 +506,7 @@ function renderTabs(){
     const proj = { id:"p"+Date.now(), name:`Horario ${n}`, rows:[emptyRow(), emptyRow()], selectedOption: 0, settings: defaultProjSettings() };
     state.projects.push(proj);
     state.activeId = proj.id;
+    resetCanvasView();
     saveState(); renderTabs(); renderRows(); applySettings(); buildDrawerControls(); generate();
   });
   bar.appendChild(addBtn);
@@ -689,13 +639,16 @@ function generate(){
 
   const skippedDay = proj.rows.some(r=> r.enabled !== false && r.course.trim() && !activeDays.includes(r.day));
 
-  const data = proj.rows.filter(r=> r.enabled !== false && r.course.trim() && r.start && r.end && activeDays.includes(r.day))
-    .map(r=>({...r, course:r.course.trim(), group:(r.group.trim()||"único")}));
+  // _i guarda la fila original, para que el lienzo pueda guardar lo que se mueva.
+  const data = proj.rows.map((r, i)=>({ r, i }))
+    .filter(({r})=> r.enabled !== false && r.course.trim() && r.start && r.end && activeDays.includes(r.day))
+    .map(({r, i})=>({...r, _i:i, course:r.course.trim(), group:(r.group.trim()||"único")}));
   const summary = document.getElementById('summary');
   const nav = document.getElementById('nav');
   const legend = document.getElementById('legend');
   const view = document.getElementById('scheduleView');
   summary.innerHTML=''; nav.innerHTML=''; legend.innerHTML=''; view.innerHTML='';
+  setCanvasVisible(false);
 
   if(data.length===0){
     summary.innerHTML = skippedDay
@@ -849,6 +802,7 @@ function generate(){
     if(prevBtn){ prevBtn.disabled = currentIdx === 0; }
     if(nextBtn){ nextBtn.disabled = currentIdx >= schedules.length - 1; }
     if(label){ label.textContent = `Opción ${currentIdx + 1} de ${schedules.length}`; }
+    setCanvasVisible(true);
     renderGrid(schedules[currentIdx].rows, colorMap);
   }
   render();
@@ -917,19 +871,20 @@ function renderGrid(schedule, colorMap){
   // Escala base y máxima de px por hora. buildHtml(hourH) genera toda la
   // cuadrícula con esa escala (posiciones, alturas y topes usan hourH).
   const baseH = 42, maxH = 88;
+  const dayNames = { Lun:'lunes', Mar:'martes', 'Mié':'miércoles', Jue:'jueves', Vie:'viernes', 'Sáb':'sábado', Dom:'domingo' };
   function buildHtml(hourH){
     const totalH = (winEnd-winStart)*hourH;
     let hourLabels = '';
     for(let h=winStart; h<=winEnd; h++){
       hourLabels += `<div class="hour-label" style="top:${(h-winStart)*hourH-6}px; left:0;">${formatHourLabel(h)}</div>`;
     }
-    let dayHeads = `<div style="display:grid; grid-template-columns:repeat(${numDays},1fr); margin-left:${labelColW}px; width:${gridWidth}px;">`;
+    let dayHeads = `<div class="day-heads" style="display:grid; grid-template-columns:repeat(${numDays},1fr); margin-left:${labelColW}px; width:${gridWidth}px;">`;
     activeDays.forEach(d=> dayHeads += `<div class="day-head">${d}</div>`);
     dayHeads += `</div>`;
 
     let dayCols = '';
     activeDays.forEach((d,i)=>{
-      dayCols += `<div class="day-col" style="position:absolute; top:0; left:${labelColW + i*colWidth}px; width:${colWidth}px; height:${totalH}px;"></div>`;
+      dayCols += `<div class="day-col" style="position:absolute; top:0; left:${labelColW + i*colWidth}px; width:${colWidth}px; height:${totalH}px; --hour-h:${hourH}px;"></div>`;
     });
 
     let blocksHtml = '';
@@ -962,7 +917,8 @@ function renderGrid(schedule, colorMap){
       const c = colorMap[sec.course];
       const bg = dark ? c.dbg : c.bg;
       const text = dark ? c.dtext : c.text;
-      blocksHtml += `<div class="block" data-bottom="${capBottom}" data-span="${span}" style="top:${top}px; left:${left}px; width:${width}px; height:${timeBasedHeight}px; background:${escapeHtml(bg)}; border-left-color:${escapeHtml(c.border)}; color:${escapeHtml(text)};">
+      const label = `${sec.course}, ${dayNames[sec.day] || sec.day} de ${sec.start} a ${sec.end}. Arrastra para mover; flechas para mover, Mayús y flechas para cambiar la hora de fin.`;
+      blocksHtml += `<div class="block" tabindex="0" role="button" aria-label="${escapeHtml(label)}" data-i="${sec._i}" data-bottom="${capBottom}" data-span="${span}" style="top:${top}px; left:${left}px; width:${width}px; height:${timeBasedHeight}px; background:${escapeHtml(bg)}; border-left-color:${escapeHtml(c.border)}; color:${escapeHtml(text)};">
         <div class="b-course">${escapeHtml(sec.course)}</div>
         <div class="b-info">
           ${grpLine ? `<div class="b-grp">${escapeHtml(grpLine)}</div>` : ''}
@@ -970,11 +926,12 @@ function renderGrid(schedule, colorMap){
           ${sec.room ? `<div class="b-room">Aula ${escapeHtml(sec.room)}</div>` : ''}
           ${sec.professor ? `<div class="b-prof">${escapeHtml(sec.professor)}</div>` : ''}
         </div>
+        <span class="b-grip top" aria-hidden="true"></span><span class="b-grip bottom" aria-hidden="true"></span>
       </div>`;
     });
 
     return `${dayHeads}
-      <div style="position:relative; height:${totalH}px; margin-top:6px;">
+      <div class="grid-body" style="position:relative; width:${labelColW + gridWidth}px; height:${totalH}px; margin-top:6px;">
         ${hourLabels}${dayCols}${blocksHtml}
       </div>`;
   }
@@ -1019,6 +976,10 @@ function renderGrid(schedule, colorMap){
       block.style.height = Math.max(maxH, block.clientHeight) + 'px';
     }
   });
+
+  // Lienzo: guarda la geometría para arrastrar y ajusta la ventana.
+  canvasGeom = { labelColW, colWidth, hourH: finalH, winStart, winEnd, days: activeDays.slice(), schedule };
+  layoutCanvas();
 }
 
 /* ---------- Customize drawer ---------- */
@@ -1035,21 +996,23 @@ function bgStyleValues(mode){
 }
 
 function applySettings(){
-  if(!ACCENTS.includes(state.settings.accent)) state.settings.accent = ACCENTS[0];
-  document.documentElement.style.setProperty('--accent', state.settings.accent);
+  delete state.settings.accent;
+  document.documentElement.style.setProperty('--accent', ACCENT);
   document.body.classList.toggle('dark', state.settings.dark);
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', state.settings.dark ? '#000000' : '#F5F5F7'));
   document.getElementById('darkToggle').checked = state.settings.dark;
 
   const scale = (typeof state.settings.fontScale === 'number') ? state.settings.fontScale : 1;
   document.body.style.zoom = scale;
-  const drawer = document.getElementById('drawer');
-  const overlay = document.getElementById('overlay');
-  ['drawer','overlay','helpDrawer','helpOverlay'].forEach(id=>{
+  // Lo que flota sobre la página no se agranda con el tamaño de letra (se posiciona con coordenadas de pantalla).
+  ['helpDrawer','helpOverlay','menuPop','whatsNew'].forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.style.zoom = 1 / scale;
   });
-  document.getElementById('fontScaleSelect').value = String(scale);
+  document.querySelectorAll('#fontSeg [data-value]').forEach(b=>{
+    const on = parseFloat(b.dataset.value) === scale;
+    b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+  });
   document.body.classList.toggle('high-contrast', !!state.settings.highContrast);
   document.getElementById('contrastToggle').checked = !!state.settings.highContrast;
   document.body.classList.toggle('reduce-motion', !!state.settings.reduceMotion);
@@ -1175,23 +1138,6 @@ function syncBgControls(){
 }
 
 function buildDrawerControls(){
-  const sw = document.getElementById('swatches');
-  sw.innerHTML = '';
-  ACCENTS.forEach(color=>{
-    const s = document.createElement('button');
-    s.type = 'button';
-    s.setAttribute('aria-label', 'Color de acento ' + (ACCENTS.indexOf(color) + 1));
-    s.setAttribute('aria-pressed', String(state.settings.accent===color));
-    s.className = 'swatch' + (state.settings.accent===color ? ' selected' : '');
-    s.style.background = color;
-    s.addEventListener('click', ()=>{
-      state.settings.accent = color;
-      saveState(); applySettings(); buildDrawerControls();
-      generate();
-    });
-    sw.appendChild(s);
-  });
-
   const hs = document.getElementById('hourStart');
   const he = document.getElementById('hourEnd');
   const ps = getProjSettings();
@@ -1214,9 +1160,17 @@ document.getElementById('darkToggle').addEventListener('change', (e)=>{
   generate();
 });
 
-document.getElementById('fontScaleSelect').addEventListener('change', (e)=>{
-  state.settings.fontScale = parseFloat(e.target.value);
-  saveState(); applySettings();
+document.querySelectorAll('#fontSeg [data-value]').forEach((b, i, all)=>{
+  b.addEventListener('click', ()=>{
+    state.settings.fontScale = parseFloat(b.dataset.value);
+    saveState(); applySettings(); resetCanvasView(); generate();
+  });
+  b.addEventListener('keydown', (e)=>{
+    if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const n = all[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length];
+    n.focus(); n.click();
+  });
 });
 
 document.getElementById('contrastToggle').addEventListener('change', (e)=>{
@@ -1309,7 +1263,6 @@ document.getElementById('collapseMateriasBtn').addEventListener('click', ()=>{
   applySettings();
 });
 
-document.getElementById('openWebShare').addEventListener('click', showWebShareModal);
 document.getElementById('openShareSchedule').addEventListener('click', showShareModal);
 
 let drawerReturnFocus = null;
@@ -1329,20 +1282,14 @@ function closeSheet(drawerId, overlayId){
   document.getElementById(overlayId).classList.remove('open');
   if(drawerReturnFocus && drawerReturnFocus.focus) drawerReturnFocus.focus({ preventScroll:true });
 }
-function closeDrawerFn(){ closeSheet('drawer', 'overlay'); }
-document.getElementById('openCustomize').addEventListener('click', ()=> openSheet('drawer', 'overlay'));
-document.getElementById('closeDrawer').addEventListener('click', closeDrawerFn);
-document.getElementById('overlay').addEventListener('click', closeDrawerFn);
-
 function closeHelpDrawerFn(){ closeSheet('helpDrawer', 'helpOverlay'); }
-document.getElementById('openHelp').addEventListener('click', ()=> openSheet('helpDrawer', 'helpOverlay'));
 
 // Esc cierra lo que esté encima: primero un diálogo, luego las hojas.
 document.addEventListener('keydown', (e)=>{
   if(e.key !== 'Escape') return;
   const top = modalStack[modalStack.length - 1];
   if(top && top._close){ top._close(); return; }
-  closeDrawerFn();
+  if(document.getElementById('menuPop').classList.contains('show')){ closeMenu(); document.getElementById('menuBtn').focus(); return; }
   closeHelpDrawerFn();
 });
 
@@ -1389,7 +1336,7 @@ document.getElementById('downloadBtn').addEventListener('click', ()=>{
   btn.disabled = true;
   btn.querySelector('.btn-text').textContent = 'Generando…';
   const projName = (getActiveProject().name || 'horario').replace(/\s+/g,'_').replace(/[^\w\-]/g,'');
-  html2canvas(target, {backgroundColor: state.settings.dark ? '#1C1C1E' : '#ffffff', scale:2}).then(canvas=>{
+  html2canvas(target, {backgroundColor: state.settings.dark ? '#1C1C1E' : '#ffffff', scale:2, windowWidth: Math.max(window.innerWidth, contentSize().w + 120), onclone: prepareCanvasForExport}).then(canvas=>{
     const link = document.createElement('a');
     link.download = `${projName}_opcion_${currentIdx+1}_de_${schedules.length}.png`;
     link.href = canvas.toDataURL('image/png');
@@ -1402,8 +1349,515 @@ document.getElementById('downloadBtn').addEventListener('click', ()=>{
   }).catch(()=>{ btn.innerHTML = original; btn.disabled = false; showToast('No se pudo generar la imagen. Inténtalo de nuevo.'); });
 });
 
+/* =====================================================================
+   Lienzo del horario (como en Mi Pizarra)
+   - Arrastra una clase para cambiarla de día u hora; sus bordes cambian
+     la hora de inicio o de fin. Todo se ajusta a cuartos de hora.
+   - Mouse y lápiz: arrastre directo. Dedo: mantener presionado un instante
+     y arrastrar (así el dedo sigue sirviendo para desplazar la página).
+   - Desplazar arrastrando el fondo; zoom con − / +, Ctrl + rueda o pellizco.
+   - Lo que se mueve se guarda en la fila de la materia.
+   ===================================================================== */
+const SNAP_MIN = 15;
+const ZOOM_MIN = 0.4, ZOOM_MAX = 2.5;
+let canvasGeom = null;
+const view = { x: 0, y: 0, s: 1, ready: false, width: 0 };
+const canvasEl = ()=> document.getElementById('canvasView');
+const innerEl = ()=> document.getElementById('scheduleView');
+
+function minToStr(m){ return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function snapMin(m){ return Math.round(m / SNAP_MIN) * SNAP_MIN; }
+function clampN(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+function setCanvasVisible(show){
+  const w = canvasEl(), h = document.getElementById('canvasHint');
+  if(w) w.hidden = !show;
+  if(h) h.hidden = !show;
+}
+function resetCanvasView(){ view.ready = false; }
+
+// Escala real en pantalla de un elemento (incluye el zoom del lienzo y el tamaño de letra de la página).
+function screenScale(el){ return el.getBoundingClientRect().width / (el.offsetWidth || 1); }
+function contentSize(){ const i = innerEl(); return { w: i.offsetWidth, h: i.offsetHeight }; }
+
+function applyView(){
+  const inner = innerEl();
+  if(!inner) return;
+  inner.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
+  const lbl = document.getElementById('zLabel');
+  if(lbl) lbl.textContent = Math.round(view.s * 100) + ' %';
+  const zIn = document.getElementById('zIn'), zOut = document.getElementById('zOut');
+  if(zIn) zIn.disabled = view.s >= ZOOM_MAX - 1e-3;
+  if(zOut) zOut.disabled = view.s <= ZOOM_MIN + 1e-3;
+}
+// Nunca deja el horario fuera de la vista: si cabe se centra, si no se limita a sus bordes.
+function clampView(){
+  const w = canvasEl(); if(!w) return;
+  const { w: cw, h: ch } = contentSize();
+  const pad = 12, vw = w.clientWidth, vh = w.clientHeight;
+  const sw = cw * view.s, sh = ch * view.s;
+  view.x = sw + pad * 2 <= vw ? (vw - sw) / 2 : clampN(view.x, vw - sw - pad, pad);
+  view.y = sh + pad * 2 <= vh ? Math.min(pad + 4, (vh - sh) / 2) : clampN(view.y, vh - sh - pad - 44, pad + 4);
+}
+function defaultScale(){
+  const w = canvasEl(), { w: cw } = contentSize();
+  const fit = (w.clientWidth - 24) / (cw || 1);
+  // En celular no se encoge tanto que no se pueda leer: se desplaza de lado.
+  return clampN(fit, 0.72, 1);
+}
+function layoutCanvas(){
+  const w = canvasEl(); if(!w || w.hidden) return;
+  const { h: ch } = contentSize();
+  // La ventana mide lo que ocupa el horario a la escala inicial (más espacio para la barra de zoom).
+  const s0 = defaultScale();
+  w.style.height = Math.round(ch * s0 + 24 + 44) + 'px';
+  if(!view.ready || view.width !== w.clientWidth){
+    view.s = s0; view.x = 12; view.y = 16; view.ready = true; view.width = w.clientWidth;
+  }
+  clampView(); applyView();
+}
+function zoomAt(factor, cx, cy){
+  const ns = clampN(view.s * factor, ZOOM_MIN, ZOOM_MAX);
+  if(ns === view.s) return;
+  view.x = cx - (cx - view.x) * (ns / view.s);
+  view.y = cy - (cy - view.y) * (ns / view.s);
+  view.s = ns;
+  clampView(); applyView();
+}
+function fitCanvas(){
+  const w = canvasEl(), { w: cw, h: ch } = contentSize();
+  view.s = clampN(Math.min((w.clientWidth - 24) / cw, (w.clientHeight - 64) / ch), ZOOM_MIN, ZOOM_MAX);
+  view.x = 12; view.y = 16;
+  clampView(); applyView();
+}
+// Coordenadas de pantalla → coordenadas dentro de la ventana (sin el zoom de la página).
+function viewportPoint(e){
+  const w = canvasEl(), r = w.getBoundingClientRect(), k = screenScale(w);
+  return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+}
+// Coordenadas de pantalla → coordenadas de la cuadrícula (en px del horario).
+function gridPoint(e){
+  const body = innerEl().querySelector('.grid-body'), r = body.getBoundingClientRect(), k = screenScale(body);
+  return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+}
+
+/* ---------- Desplazar y hacer zoom ---------- */
+const pan = { pointers: new Map(), last: null, pinch: null };
+function initCanvasNav(){
+  const w = canvasEl();
+  w.addEventListener('pointerdown', (e)=>{
+    if(e.target.closest('.canvas-bar')) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(e.target.closest('.block') && e.pointerType !== 'touch') return; // el bloque se arrastra
+    pan.pointers.set(e.pointerId, viewportPoint(e));
+    if(pan.pointers.size === 1){
+      pan.last = viewportPoint(e); pan.moved = 0;
+      if(e.pointerType !== 'touch'){ try{ w.setPointerCapture(e.pointerId); }catch(_){} }
+    } else if(pan.pointers.size === 2){
+      cancelPendingTouchDrag();
+      const [a, b] = [...pan.pointers.values()];
+      pan.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+    }
+  });
+  w.addEventListener('pointermove', (e)=>{
+    if(!pan.pointers.has(e.pointerId) || drag.active) return;
+    const p = viewportPoint(e);
+    pan.pointers.set(e.pointerId, p);
+    if(pan.pointers.size >= 2 && pan.pinch){
+      const [a, b] = [...pan.pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      view.x += mx - pan.pinch.mx; view.y += my - pan.pinch.my;
+      zoomAt(d / pan.pinch.d, mx, my);
+      clampView(); applyView();
+      pan.pinch = { d, mx, my };
+      return;
+    }
+    if(!pan.last) return;
+    const dx = p.x - pan.last.x, dy = p.y - pan.last.y;
+    pan.moved += Math.abs(dx) + Math.abs(dy);
+    if(pan.moved > 8) cancelPendingTouchDrag();
+    if(pan.moved > 3) w.classList.add('panning');
+    view.x += dx; view.y += dy; pan.last = p;
+    clampView(); applyView();
+  });
+  const end = (e)=>{
+    pan.pointers.delete(e.pointerId);
+    if(pan.pointers.size < 2) pan.pinch = null;
+    if(pan.pointers.size === 1){ pan.last = [...pan.pointers.values()][0]; }
+    if(!pan.pointers.size){ pan.last = null; w.classList.remove('panning'); }
+  };
+  w.addEventListener('pointerup', end);
+  w.addEventListener('pointercancel', end);
+  // Ctrl/⌘ + rueda (o pellizco en el touchpad) hace zoom. La rueda sola mueve el lienzo
+  // solo si hay más horario en esa dirección; si no, deja desplazar la página.
+  w.addEventListener('wheel', (e)=>{
+    const p = viewportPoint(e);
+    if(e.ctrlKey || e.metaKey){
+      e.preventDefault();
+      zoomAt(Math.exp(-clampN(e.deltaY, -60, 60) * 0.004), p.x, p.y);
+      return;
+    }
+    const bx = view.x, by = view.y;
+    const dx = e.shiftKey ? e.deltaY : e.deltaX, dy = e.shiftKey ? 0 : e.deltaY;
+    view.x -= dx; view.y -= dy; clampView();
+    if(Math.abs(view.x - bx) > 0.5 || Math.abs(view.y - by) > 0.5){ e.preventDefault(); applyView(); }
+    else { view.x = bx; view.y = by; }
+  }, { passive: false });
+  // Mientras se arrastra una clase con el dedo, la página no se desplaza.
+  w.addEventListener('touchmove', (e)=>{ if(drag.active) e.preventDefault(); }, { passive: false });
+  // El lienzo no usa el scroll del navegador (al enfocar una clase con Tab lo intentaría): se mueve la vista.
+  w.addEventListener('scroll', ()=>{ w.scrollTop = 0; w.scrollLeft = 0; });
+  w.addEventListener('focusin', (e)=>{
+    const b = e.target.closest('.block'); if(!b) return;
+    const wr = w.getBoundingClientRect(), br = b.getBoundingClientRect(), k = screenScale(w);
+    const m = 16;
+    let dx = 0, dy = 0;
+    if(br.left < wr.left + m) dx = (wr.left + m - br.left) / k; else if(br.right > wr.right - m) dx = (wr.right - m - br.right) / k;
+    if(br.top < wr.top + m) dy = (wr.top + m - br.top) / k; else if(br.bottom > wr.bottom - 56) dy = (wr.bottom - 56 - br.bottom) / k;
+    if(dx || dy){ view.x += dx; view.y += dy; clampView(); applyView(); }
+  });
+
+  const center = ()=>{ const el = canvasEl(); return { x: el.clientWidth / 2, y: el.clientHeight / 2 }; };
+  document.getElementById('zIn').addEventListener('click', ()=>{ const c = center(); zoomAt(1.2, c.x, c.y); });
+  document.getElementById('zOut').addEventListener('click', ()=>{ const c = center(); zoomAt(1 / 1.2, c.x, c.y); });
+  document.getElementById('zLabel').addEventListener('click', fitCanvas);
+  let rz = 0;
+  window.addEventListener('resize', ()=>{ cancelAnimationFrame(rz); rz = requestAnimationFrame(()=>{ if(canvasGeom) layoutCanvas(); }); });
+}
+
+/* ---------- Arrastrar clases ---------- */
+const drag = { active: false, pending: null, timer: 0 };
+function blockState(el){
+  const proj = getActiveProject(), row = proj.rows[+el.dataset.i];
+  return row ? { day: row.day, s: toMin(row.start), e: toMin(row.end), course: row.course.trim() } : null;
+}
+function conflictFor(i, day, s, e, course){
+  if(!canvasGeom) return null;
+  return canvasGeom.schedule.find(o => o._i !== i && o.course !== course && o.day === day && s < toMin(o.end) && toMin(o.start) < e) || null;
+}
+function placeBlock(el, day, s, e){
+  const g = canvasGeom, col = g.days.indexOf(day);
+  el.style.left = (g.labelColW + col * g.colWidth + 2) + 'px';
+  el.style.width = (g.colWidth - 6) + 'px';
+  el.style.top = ((s / 60 - g.winStart) * g.hourH) + 'px';
+  el.style.height = Math.max((e - s) / 60 * g.hourH, 18) + 'px';
+}
+function showTimeTip(el, day, s, e){
+  let tip = innerEl().querySelector('.time-tip');
+  if(!tip){ tip = document.createElement('div'); tip.className = 'time-tip'; innerEl().querySelector('.grid-body').appendChild(tip); }
+  tip.textContent = `${day} · ${formatTimeStr(minToStr(s))} – ${formatTimeStr(minToStr(e))}`;
+  tip.style.left = (parseFloat(el.style.left) + parseFloat(el.style.width) / 2) + 'px';
+  tip.style.top = Math.max(parseFloat(el.style.top), 18) + 'px';
+}
+function hideTimeTip(){ const t = innerEl().querySelector('.time-tip'); if(t) t.remove(); }
+
+function cancelPendingTouchDrag(){
+  clearTimeout(drag.timer);
+  if(drag.pending && !drag.active) drag.pending = null;
+}
+function startDrag(p){
+  drag.active = true;
+  pan.pointers.clear(); pan.last = null; pan.pinch = null;
+  p.el.classList.add('dragging');
+  p.el.classList.toggle('resizing', p.mode !== 'move');
+  if(p.pointerType === 'touch' && navigator.vibrate) try{ navigator.vibrate(8); }catch(_){}
+  try{ p.el.setPointerCapture(p.pointerId); }catch(_){}
+  // Durante el arrastre la clase ocupa todo el ancho de su día.
+  placeBlock(p.el, p.orig.day, p.orig.s, p.orig.e);
+  showTimeTip(p.el, p.orig.day, p.orig.s, p.orig.e);
+}
+function onBlockDown(e){
+  const el = e.target.closest('.block');
+  if(!el || !canvasGeom || drag.active) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const orig = blockState(el); if(!orig) return;
+  const grip = e.target.closest('.b-grip');
+  const mode = grip ? (grip.classList.contains('top') ? 'start' : 'end') : 'move';
+  drag.pending = { el, mode, orig, i: +el.dataset.i, pointerId: e.pointerId, pointerType: e.pointerType,
+    start: gridPoint(e), cur: { day: orig.day, s: orig.s, e: orig.e }, screen: { x: e.clientX, y: e.clientY } };
+  if(e.pointerType === 'touch'){
+    // Dedo: mantener presionado para levantar la clase.
+    clearTimeout(drag.timer);
+    drag.timer = setTimeout(()=>{ if(drag.pending && drag.pending.el === el) startDrag(drag.pending); }, 320);
+  } else {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}
+function onBlockMove(e){
+  const p = drag.pending;
+  if(!p || e.pointerId !== p.pointerId) return;
+  if(!drag.active){
+    if(p.pointerType === 'touch'){
+      if(Math.hypot(e.clientX - p.screen.x, e.clientY - p.screen.y) > 8) cancelPendingTouchDrag();
+      return;
+    }
+    if(Math.hypot(e.clientX - p.screen.x, e.clientY - p.screen.y) < 4) return;
+    startDrag(p);
+  }
+  e.preventDefault();
+  const g = canvasGeom, pt = gridPoint(e);
+  const dMin = (pt.y - p.start.y) / g.hourH * 60;
+  const lo = g.winStart * 60, hi = Math.min(g.winEnd * 60, 23 * 60 + 45);
+  let { day, s, e: en } = p.orig;
+  if(p.mode === 'move'){
+    const dur = p.orig.e - p.orig.s;
+    s = clampN(snapMin(p.orig.s + dMin), lo, Math.max(lo, hi - dur));
+    en = s + dur;
+    const col = clampN(Math.floor((pt.x - g.labelColW) / g.colWidth), 0, g.days.length - 1);
+    day = g.days[col];
+  } else if(p.mode === 'start'){
+    s = clampN(snapMin(p.orig.s + dMin), lo, p.orig.e - SNAP_MIN);
+  } else {
+    en = clampN(snapMin(p.orig.e + dMin), p.orig.s + SNAP_MIN, hi);
+  }
+  p.cur = { day, s, e: en };
+  placeBlock(p.el, day, s, en);
+  showTimeTip(p.el, day, s, en);
+  const t = p.el.querySelector('.b-time');
+  if(t) t.textContent = `${formatTimeStr(minToStr(s))} - ${formatTimeStr(minToStr(en))}`;
+  p.el.classList.toggle('conflict', !!conflictFor(p.i, day, s, en, p.orig.course));
+}
+function onBlockUp(e){
+  const p = drag.pending;
+  if(!p || e.pointerId !== p.pointerId) return;
+  clearTimeout(drag.timer);
+  drag.pending = null;
+  if(!drag.active) return;
+  drag.active = false;
+  hideTimeTip();
+  if(e.type === 'pointercancel'){ generate(); return; }
+  const { day, s, e: en } = p.cur;
+  if(day === p.orig.day && s === p.orig.s && en === p.orig.e){ generate(); return; }
+  const hit = conflictFor(p.i, day, s, en, p.orig.course);
+  if(hit){
+    p.el.classList.remove('dragging', 'resizing', 'conflict');
+    p.el.classList.add('snap-back');
+    placeBlock(p.el, p.orig.day, p.orig.s, p.orig.e);
+    showToast(`Se cruza con «${hit.course}»: la clase volvió a su lugar.`);
+    setTimeout(generate, 240);
+    return;
+  }
+  commitBlock(p.i, day, s, en, false);
+}
+// Guarda el cambio en la fila de la materia y vuelve a armar el horario sin perder la opción elegida.
+function commitBlock(i, day, s, en, refocus){
+  const proj = getActiveProject(), row = proj.rows[i];
+  if(!row) return;
+  const sel = schedules[currentIdx] ? selectionOf(schedules[currentIdx].rows) : null;
+  row.day = day; row.start = minToStr(s); row.end = minToStr(en);
+  saveState();
+  renderRows();
+  generate();
+  if(sel){
+    const idx = findScheduleIndex(sel);
+    if(idx >= 0 && idx !== currentIdx){ currentIdx = idx; generate(); }
+    proj.selectedOption = currentIdx; saveState();
+  }
+  if(refocus){ const b = innerEl().querySelector(`.block[data-i="${i}"]`); if(b) b.focus({ preventScroll: true }); }
+}
+function onBlockKey(e){
+  const el = e.target.closest('.block');
+  if(!el || !canvasGeom || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return;
+  const o = blockState(el); if(!o) return;
+  e.preventDefault();
+  const g = canvasGeom, i = +el.dataset.i;
+  const lo = g.winStart * 60, hi = Math.min(g.winEnd * 60, 23 * 60 + 45);
+  let { day, s, e: en } = o;
+  const step = e.key === 'ArrowUp' ? -SNAP_MIN : e.key === 'ArrowDown' ? SNAP_MIN : 0;
+  if(e.shiftKey && step) en = clampN(en + step, s + SNAP_MIN, hi);
+  else if(step){ const dur = en - s; s = clampN(s + step, lo, hi - dur); en = s + dur; }
+  else {
+    const col = clampN(g.days.indexOf(day) + (e.key === 'ArrowRight' ? 1 : -1), 0, g.days.length - 1);
+    day = g.days[col];
+  }
+  if(day === o.day && s === o.s && en === o.e) return;
+  const hit = conflictFor(i, day, s, en, o.course);
+  if(hit){ showToast(`Se cruza con «${hit.course}».`); return; }
+  commitBlock(i, day, s, en, true);
+}
+function initCanvasDrag(){
+  const inner = innerEl();
+  inner.addEventListener('pointerdown', onBlockDown);
+  inner.addEventListener('pointermove', onBlockMove);
+  inner.addEventListener('pointerup', onBlockUp);
+  inner.addEventListener('pointercancel', onBlockUp);
+  inner.addEventListener('keydown', onBlockKey);
+  // Evita el menú contextual al mantener presionado con el dedo.
+  inner.addEventListener('contextmenu', (e)=>{ if(e.target.closest('.block')) e.preventDefault(); });
+}
+
+// La imagen descargada siempre sale completa y a tamaño real, sin la barra de zoom.
+function prepareCanvasForExport(doc){
+  const w = doc.getElementById('canvasView');
+  if(!w) return;
+  w.style.height = 'auto'; w.style.overflow = 'visible'; w.style.padding = '16px 12px 20px';
+  const inner = doc.getElementById('scheduleView');
+  inner.style.position = 'relative'; inner.style.transform = 'none';
+  const bar = doc.getElementById('canvasBar'); if(bar) bar.remove();
+  // En pantallas angostas la imagen igual sale con la semana completa.
+  const cap = doc.getElementById('exportCapture');
+  if(cap) cap.style.width = Math.max(contentSize().w + 32, cap.offsetWidth) + 'px';
+  doc.querySelectorAll('.time-tip, .b-grip').forEach(n => n.remove());
+}
+
+/* ---------- Menú emergente (como en Mi Pizarra y Mi QR) ---------- */
+function closeMenu(){
+  const pop = document.getElementById('menuPop'), btn = document.getElementById('menuBtn');
+  if(!pop.classList.contains('show')) return;
+  pop.classList.remove('show');
+  btn.classList.remove('on');
+  btn.setAttribute('aria-expanded', 'false');
+}
+function openMenu(){
+  const pop = document.getElementById('menuPop'), btn = document.getElementById('menuBtn');
+  const r = btn.getBoundingClientRect();
+  pop.style.top = (r.bottom + 10) + 'px';
+  pop.style.right = Math.max(12, window.innerWidth - r.right - 5) + 'px';
+  pop.style.maxHeight = (window.innerHeight - r.bottom - 22) + 'px';
+  pop.classList.add('show');
+  btn.classList.add('on');
+  btn.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(()=> pop.querySelector('.item').focus({ preventScroll:true }));
+}
+function initMenu(){
+  const pop = document.getElementById('menuPop'), btn = document.getElementById('menuBtn');
+  btn.addEventListener('click', ()=> pop.classList.contains('show') ? closeMenu() : openMenu());
+  document.addEventListener('pointerdown', (e)=>{
+    if(pop.classList.contains('show') && !pop.contains(e.target) && !btn.contains(e.target)) closeMenu();
+  });
+  window.addEventListener('resize', closeMenu);
+  const act = (id, fn)=> document.getElementById(id).addEventListener('click', ()=>{ closeMenu(); fn(); });
+  act('mHelp', ()=> openSheet('helpDrawer', 'helpOverlay'));
+  act('mNews', openHistory);
+  act('mShare', shareApp);
+  act('mInstall', installApp);
+  document.getElementById('shareBtn').addEventListener('click', shareApp);
+}
+
+/* ---------- App instalable (PWA) ---------- */
+let installEvt = null;
+const isStandalone = ()=> matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function refreshInstallUI(){
+  const show = !isStandalone();
+  document.getElementById('installBtn').hidden = !(show && installEvt);
+  document.getElementById('mInstall').hidden = !show;
+}
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); installEvt = e; refreshInstallUI(); });
+window.addEventListener('appinstalled', ()=>{ installEvt = null; refreshInstallUI(); showToast('Mi Horario quedó instalada ✓'); });
+async function installApp(){
+  if(installEvt){
+    installEvt.prompt();
+    await installEvt.userChoice;
+    installEvt = null; refreshInstallUI();
+    return;
+  }
+  if(location.protocol === 'file:'){ showToast('Para instalarla abre la versión web: lucianomejia.github.io/mi-horario'); return; }
+  const ua = navigator.userAgent;
+  if(/iPhone|iPad|iPod/.test(ua)) showToast('En iPhone/iPad: botón Compartir → «Agregar a inicio»');
+  else if(/Firefox/.test(ua)) showToast('Firefox no instala apps web: abre esta página en Chrome o Edge');
+  else showToast('Usa el ícono de instalar en la barra de direcciones (⊕) o menú ⋮ → Instalar Mi Horario');
+}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+/* ---------- Novedades: historial de versiones ----------
+   Para publicar una versión nueva, agrega un bloque ARRIBA de la lista (no borres los anteriores).
+   Quien se haya saltado versiones verá todas las novedades que se perdió. */
+const CHANGELOGS = [
+  { v: '1.2.0', items: [
+    ['🖐️', 'Lienzo: arrastra una clase para cambiarla de día u hora, o su borde de arriba o de abajo para cambiar la duración. Se ajusta a cuartos de hora y se guarda solo.'],
+    ['🔍', 'Zoom y desplazamiento en el horario: botones − y +, Ctrl + rueda del mouse o pellizco con dos dedos.'],
+    ['✍️', 'Funciona con mouse, dedo y lápiz digital. Con el dedo, mantén presionada la clase un instante para levantarla.'],
+    ['🧭', 'Barra y menú nuevos, como en Mi Pizarra: modo oscuro, contraste, tamaño de letra y ayuda en un solo lugar.'],
+    ['📲', 'Instala Mi Horario como app en tu computador o celular, y úsala aunque no tengas internet.'],
+    ['📤', 'Compartir Mi Horario abre el menú de compartir de tu dispositivo (o copia el enlace).'],
+    ['🔵', 'Un solo color de acento, el mismo azul de Mi Pizarra y Mi QR, e ícono nuevo.']
+  ] },
+  { v: '1.1.0', items: [
+    ['🍎', 'Rediseño al estilo Apple: tipografía del sistema, modo oscuro y hojas laterales como en iOS.'],
+    ['🎨', 'Tipografía, tamaño y color para el título, los días, las horas, la leyenda y los bloques del horario.'],
+    ['🗓️', 'Fines de semana, formato de 12 horas y fondo personalizado para cada horario.']
+  ] }
+];
+const APP_VERSION = CHANGELOGS[0].v;
+const SEEN_KEY = 'mi_horario_version_vista';
+function cmpVer(a, b){
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for(let i = 0; i < 3; i++){ const d = (x[i] || 0) - (y[i] || 0); if(d) return d; }
+  return 0;
+}
+const wn = { timer: 0, versions: [], history: false };
+function fillWhatsNew(versions){
+  const list = document.getElementById('wnList'); list.textContent = '';
+  const multi = versions.length > 1;
+  for(const ver of versions){
+    if(multi){ const h = document.createElement('li'); h.className = 'wn-ver'; h.textContent = `Versión ${ver.v}`; list.appendChild(h); }
+    for(const [e, t] of ver.items){
+      const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+      a.className = 'e'; a.textContent = e; b.textContent = t; li.append(a, b); list.appendChild(li);
+    }
+  }
+}
+function setWnTitle(open){
+  const title = document.getElementById('wnTitle'), vs = wn.versions;
+  title.textContent = wn.history ? 'Novedades de Mi Horario' : '¡Mi Horario se actualizó!';
+  const sm = document.createElement('small');
+  const label = wn.history ? `Versión actual ${APP_VERSION}` : vs.length > 1 ? `${vs.length} actualizaciones · hasta la ${APP_VERSION}` : `Versión ${APP_VERSION}`;
+  sm.textContent = open ? label : `${label} · ver novedades`;
+  title.appendChild(sm);
+}
+function showWhatsNew(versions, { history = false, open = false, since = '' } = {}){
+  const box = document.getElementById('whatsNew');
+  wn.versions = versions; wn.history = history;
+  document.getElementById('wnSub').textContent = history ? 'Historial de versiones' : versions.length > 1 ? `Lo que cambió desde tu versión ${since || versions[versions.length - 1].v}` : `Novedades de la versión ${APP_VERSION}`;
+  fillWhatsNew(versions);
+  box.classList.remove('leaving'); box.classList.toggle('open', open); box.hidden = false;
+  document.getElementById('wnToggle').setAttribute('aria-expanded', String(open));
+  setWnTitle(open);
+  clearTimeout(wn.timer);
+  if(!open) wn.timer = setTimeout(()=>{ if(!box.classList.contains('open')) closeWhatsNew(); }, 20000);
+}
+function closeWhatsNew(){
+  clearTimeout(wn.timer);
+  const box = document.getElementById('whatsNew'); box.classList.add('leaving');
+  setTimeout(()=>{ box.hidden = true; box.classList.remove('leaving', 'open'); }, 220);
+}
+function openHistory(){ closeHelpDrawerFn(); showWhatsNew(CHANGELOGS, { history: true, open: true }); }
+function initWhatsNew(){
+  document.getElementById('wnToggle').addEventListener('click', ()=>{
+    clearTimeout(wn.timer);
+    const open = document.getElementById('whatsNew').classList.toggle('open');
+    document.getElementById('wnToggle').setAttribute('aria-expanded', String(open)); setWnTitle(open);
+  });
+  document.getElementById('wnClose').addEventListener('click', closeWhatsNew);
+  document.getElementById('newsBtn').addEventListener('click', ()=>{
+    const box = document.getElementById('whatsNew');
+    if(!box.hidden && wn.history) closeWhatsNew(); else openHistory();
+  });
+  document.getElementById('installBtn').addEventListener('click', installApp);
+  refreshInstallUI();
+
+  let seen = null, returning = false;
+  try{
+    seen = localStorage.getItem(SEEN_KEY);
+    returning = !!localStorage.getItem(STORAGE_KEY);
+    localStorage.setItem(SEEN_KEY, APP_VERSION);
+  }catch(e){ return; }
+  if(seen === APP_VERSION) return;
+  if(!seen && !returning) return; // primera visita: no es una actualización
+  const missed = seen ? CHANGELOGS.filter(c => cmpVer(c.v, seen) > 0) : [CHANGELOGS[0]];
+  if(!missed.length) return;
+  setTimeout(()=> showWhatsNew(missed.slice(0, 6), { since: seen }), 600);
+}
+
 /* ---------- Init ---------- */
 try{
+  initWhatsNew();
+  initMenu();
+  initCanvasNav();
+  initCanvasDrag();
   applySettings();
   buildDrawerControls();
   renderTabs();
